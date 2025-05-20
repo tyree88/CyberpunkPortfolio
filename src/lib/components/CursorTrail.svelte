@@ -25,7 +25,9 @@
     }
 
     // Get references to the pre-rendered dots
-    dots = Array.from(cursorContainer.querySelectorAll('.cursor-dot'));
+    if (cursorContainer) {
+      dots = Array.from(cursorContainer.querySelectorAll('.cursor-dot'));
+    }
 
     // Set up event listeners
     window.addEventListener('mousemove', handleMouseMove);
@@ -36,14 +38,16 @@
     // Initialize crosshair position
     updateCrosshairPosition(0, 0);
     
-    // Animate crosshair in
-    gsap.from(crosshair, {
-      scale: 0,
-      opacity: 0,
-      duration: 0.5,
-      ease: "power2.out",
-      delay: 1
-    });
+    // Animate crosshair in if it exists
+    if (crosshair) {
+      gsap.from(crosshair, {
+        scale: 0,
+        opacity: 0,
+        duration: 0.5,
+        ease: "power2.out",
+        delay: 1
+      });
+    }
   });
 
   onDestroy(() => {
@@ -79,23 +83,25 @@
 
   function animateTrail() {
     // Update the first position to current mouse position
-    if (trailActive) {
+    if (trailActive && positions.length > 0) {
       positions[0] = { x: mouseX, y: mouseY };
       
       // Update subsequent positions to follow the previous one with a delay
-      for (let i = 1; i < DOT_COUNT; i++) {
+      for (let i = 1; i < DOT_COUNT && i < positions.length; i++) {
         const prevPos = positions[i - 1];
         const curPos = positions[i];
         
-        // Interpolate between current and previous position
-        positions[i] = {
-          x: curPos.x + (prevPos.x - curPos.x) * 0.3,
-          y: curPos.y + (prevPos.y - curPos.y) * 0.3
-        };
-        
-        // Update dot position
-        if (dots[i]) {
-          dots[i].style.transform = `translate(${positions[i].x}px, ${positions[i].y}px)`;
+        if (prevPos && curPos) {
+          // Interpolate between current and previous position
+          positions[i] = {
+            x: curPos.x + (prevPos.x - curPos.x) * 0.3,
+            y: curPos.y + (prevPos.y - curPos.y) * 0.3
+          };
+          
+          // Update dot position if it exists
+          if (dots && i < dots.length && dots[i]) {
+            dots[i].style.transform = `translate(${positions[i].x}px, ${positions[i].y}px)`;
+          }
         }
       }
     }

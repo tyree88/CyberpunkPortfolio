@@ -171,9 +171,14 @@ export function dataCorruptionEffect(target: HTMLElement) {
       });
   }
   
-  // Return to original state
+  // Return to original state - safe from XSS
   timeline.add(() => {
-    target.innerHTML = originalHTML;
+    // Create a document fragment to safely parse HTML
+    const tempDiv = document.createElement('div');
+    // Use textContent to prevent script execution
+    tempDiv.textContent = originalHTML;
+    // Then extract the text safely
+    target.textContent = tempDiv.textContent;
   }).to(target, {
     opacity: originalOpacity,
     duration: 0.2

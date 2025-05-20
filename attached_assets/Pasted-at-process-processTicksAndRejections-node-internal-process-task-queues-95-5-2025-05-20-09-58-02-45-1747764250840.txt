@@ -1,0 +1,213 @@
+at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+2025-05-20 09:58:02.45
+b24b7d00
+User
+at async file:///home/runner/workspace/node_modules/@sveltejs/kit/src/exports/vite/dev/index.js:547:22 {
+2025-05-20 09:58:02.45
+b24b7d00
+User
+status: 404,
+2025-05-20 09:58:02.45
+b24b7d00
+User
+text: 'Not Found'
+2025-05-20 09:58:02.45
+b24b7d00
+User
+}
+2025-05-20 10:21:28.01
+b24b7d00
+User
+SvelteKitError: Not found: /favicon.ico
+2025-05-20 10:21:28.01
+b24b7d00
+User
+at resolve (/home/runner/workspace/node_modules/@sveltejs/kit/src/runtime/server/respond.js:566:13)
+2025-05-20 10:21:28.01
+b24b7d00
+User
+at resolve (/home/runner/workspace/node_modules/@sveltejs/kit/src/runtime/server/respond.js:356:5)
+2025-05-20 10:21:28.01
+b24b7d00
+User
+at init_promise.#options.hooks.handle (/home/runner/workspace/node_modules/@sveltejs/kit/src/runtime/server/index.js:76:56)
+2025-05-20 10:21:28.01
+b24b7d00
+User
+at respond (/home/runner/workspace/node_modules/@sveltejs/kit/src/runtime/server/respond.js:353:40)
+2025-05-20 10:21:28.01
+b24b7d00
+User
+at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+2025-05-20 10:21:28.01
+b24b7d00
+User
+at async file:///home/runner/workspace/node_modules/@sveltejs/kit/src/exports/vite/dev/index.js:547:22 {
+2025-05-20 10:21:28.01
+b24b7d00
+User
+status: 404,
+2025-05-20 10:21:28.01
+b24b7d00
+User
+text: 'Not Found'
+2025-05-20 10:21:28.01
+b24b7d00
+User
+}
+2025-05-20 10:38:23.96
+b24b7d00
+User
+SvelteKitError: Not found: /favicon.ico
+2025-05-20 10:38:23.96
+b24b7d00
+User
+at resolve (/home/runner/workspace/node_modules/@sveltejs/kit/src/runtime/server/respond.js:566:13)
+2025-05-20 10:38:23.96
+b24b7d00
+User
+at resolve (/home/runner/workspace/node_modules/@sveltejs/kit/src/runtime/server/respond.js:356:5)
+2025-05-20 10:38:23.96
+b24b7d00
+User
+at init_promise.#options.hooks.handle (/home/runner/workspace/node_modules/@sveltejs/kit/src/runtime/server/index.js:76:56)
+2025-05-20 10:38:23.96
+b24b7d00
+User
+at respond (/home/runner/workspace/node_modules/@sveltejs/kit/src/runtime/server/respond.js:353:40)
+2025-05-20 10:38:23.96
+b24b7d00
+User
+at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+2025-05-20 10:38:23.96
+b24b7d00
+User
+at async file:///home/runner/workspace/node_modules/@sveltejs/kit/src/exports/vite/dev/index.js:547:22 {
+2025-05-20 10:38:23.96
+b24b7d00
+User
+status: 404,
+2025-05-20 10:38:23.96
+b24b7d00
+User
+text: 'Not Found'
+2025-05-20 10:38:23.96
+b24b7d00
+User
+}
+2025-05-20 10:38:24.50
+b24b7d00
+User
+SvelteKitError: Not found: /favicon.ico
+2025-05-20 10:38:24.50
+b24b7d00
+User
+at resolve (/home/runner/workspace/node_modules/@sveltejs/kit/src/runtime/server/respond.js:566:13)
+2025-05-20 10:38:24.50
+b24b7d00
+User
+at resolve (/home/runner/workspace/node_modules/@sveltejs/kit/src/runtime/server/respond.js:356:5)
+2025-05-20 10:38:24.50
+b24b7d00
+User
+at init_promise.#options.hooks.handle (/home/runner/workspace/node_modules/@sveltejs/kit/src/runtime/server/index.js:76:56)
+2025-05-20 10:38:24.50
+b24b7d00
+User
+at respond (/home/runner/workspace/node_modules/@sveltejs/kit/src/runtime/server/respond.js:353:40)
+2025-05-20 10:38:24.50
+b24b7d00
+User
+at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+2025-05-20 10:38:24.50
+b24b7d00
+User
+at async file:///home/runner/workspace/node_modules/@sveltejs/kit/src/exports/vite/dev/index.js:547:22 {
+2025-05-20 10:38:24.50
+b24b7d00
+User
+status: 404,
+2025-05-20 10:38:24.50
+b24b7d00
+User
+text: 'Not Found'
+2025-05-20 10:38:24.50
+b24b7d00
+User
+}
+2025-05-20 11:21:29.38
+b24b7d00
+User
+SvelteKitError: Not found: /favicon.ico
+2025-05-20 11:21:29.38
+b24b7d00
+User
+at resolve (/home/runner/workspace/node_modules/@sveltejs/kit/src/runtime/server/respond.js:566:13)
+2025-05-20 11:21:29.38
+b24b7d00
+User
+at resolve (/home/runner/workspace/node_modules/@sveltejs/kit/src/runtime/server/respond.js:356:5)
+2025-05-20 11:21:29.38
+b24b7d00
+User
+at init_promise.#options.hooks.handle (/home/runner/workspace/node_modules/@sveltejs/kit/src/runtime/server/index.js:76:56)
+2025-05-20 11:21:29.38
+b24b7d00
+User
+at respond (/home/runner/workspace/node_modules/@sveltejs/kit/src/runtime/server/respond.js:353:40)
+2025-05-20 11:21:29.38
+b24b7d00
+User
+at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+2025-05-20 11:21:29.38
+b24b7d00
+User
+at async file:///home/runner/workspace/node_modules/@sveltejs/kit/src/exports/vite/dev/index.js:547:22 {
+2025-05-20 11:21:29.38
+b24b7d00
+User
+status: 404,
+2025-05-20 11:21:29.38
+b24b7d00
+User
+text: 'Not Found'
+2025-05-20 11:21:29.38
+b24b7d00
+User
+}
+2025-05-20 12:58:36.38
+0ee45fed
+User
+at resolve (/home/runner/workspace/node_modules/@sveltejs/kit/src/runtime/server/respond.js:566:13)
+2025-05-20 12:58:36.38
+0ee45fed
+User
+at resolve (/home/runner/workspace/node_modules/@sveltejs/kit/src/runtime/server/respond.js:356:5)
+2025-05-20 12:58:36.38
+0ee45fed
+User
+at init_promise.#options.hooks.handle (/home/runner/workspace/node_modules/@sveltejs/kit/src/runtime/server/index.js:76:56)
+2025-05-20 12:58:36.38
+0ee45fed
+User
+at respond (/home/runner/workspace/node_modules/@sveltejs/kit/src/runtime/server/respond.js:353:40)
+2025-05-20 12:58:36.38
+0ee45fed
+User
+at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+2025-05-20 12:58:36.38
+0ee45fed
+User
+at async file:///home/runner/workspace/node_modules/@sveltejs/kit/src/exports/vite/dev/index.js:547:22 {
+2025-05-20 12:58:36.38
+0ee45fed
+User
+status: 404,
+2025-05-20 12:58:36.38
+0ee45fed
+User
+text: 'Not Found'
+2025-05-20 12:58:36.38
+0ee45fed
+User
+}

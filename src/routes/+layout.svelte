@@ -24,6 +24,10 @@
   onMount(() => {
     // Skip animations if not in browser environment
     if (!browser) return;
+    if (document.querySelector('[data-boot]')) {
+      document.body.style.opacity = '1';
+      return;
+    }
     
     // Initialize GSAP animations
     gsap.to('body', { 
@@ -101,4 +105,6 @@
     background-color: #000000;
     font-family: 'Roboto Mono', monospace;
   }
+  /* Paint the boot screen before the client bundle initializes. */
+  :global(body:has([data-boot])) { opacity: 1; }
 </style>

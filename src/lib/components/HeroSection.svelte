@@ -32,6 +32,7 @@
   
   // Handle keyboard navigation
   function handleKeydown(event) {
+    if (document.querySelector('[data-boot]')) return;
     if (event.key === 'ArrowUp') {
       selectedOption = (selectedOption - 1 + options.length) % options.length;
     } else if (event.key === 'ArrowDown') {

@@ -2,7 +2,9 @@
   import { onMount } from 'svelte';
 
   export let finish: () => void;
-  let screen: HTMLDivElement;
+  let ready = false;
+  let opening = false;
+  let degraded = false;
   const steps = ['Initializing cyberdeck', 'Establishing neural link', 'Loading portfolio data'];
 
   onMount(() => {
@@ -11,19 +13,43 @@
       finish();
       return;
     }
-    const opening = screen.getAnimations()[0];
-    if (!opening || opening.playState === 'finished') {
-      finish();
-      return;
+    // Keep the terminal on screen until the actual entrance art has decoded.
+    const background = new Image();
+    background.src = '/images/start-screen.webp';
+    const logo = document.querySelector<HTMLImageElement>('.hero-container .logo-image');
+    let disposed = false;
+    let minimumElapsed = false;
+    let fallback: ReturnType<typeof setTimeout>;
+    function openIfReady() {
+      if (!ready || !minimumElapsed || opening) return;
+      opening = true;
+      fallback = setTimeout(finish, 650);
     }
-    // Fall back if animation events are lost during a tab switch.
-    const timer = setTimeout(finish, 3500);
-    return () => clearTimeout(timer);
+    function loaded(failed: boolean) {
+      if (disposed || ready) return;
+      degraded = failed;
+      ready = true;
+      openIfReady();
+    }
+    const minimum = setTimeout(() => {
+      minimumElapsed = true;
+      openIfReady();
+    }, 2870);
+    const timeout = setTimeout(() => loaded(true), 12000);
+    Promise.allSettled([background.decode(), logo?.decode()]).then(results =>
+      loaded(!logo || results.some(result => result.status === 'rejected'))
+    );
+    return () => {
+      disposed = true;
+      clearTimeout(minimum);
+      clearTimeout(timeout);
+      clearTimeout(fallback);
+    };
   });
 </script>
 
-<div class="boot" bind:this={screen} data-boot
-  onanimationend={(event) => { if (event.target === screen) finish(); }}
+<div class="boot" class:opening class:ready data-boot
+  onanimationend={(event) => { if (opening && event.target === event.currentTarget) finish(); }}
   role="status" aria-label="Starting Tyree Pearson’s portfolio">
   <div class="core" aria-hidden="true">
     <div class="identity"><b>TP<span> //</span> CYBERDECK</b><span>BOOT &nbsp; 01</span></div>
@@ -34,7 +60,7 @@
     </svg>
     {#each steps as step, i}
       <div class="row" style="--delay:{0.43 + i * 0.69}s">
-        <span class="prompt">›</span><span class="text">{step}</span><span class="ok">OK</span>
+        <span class="prompt">›</span><span class="text">{step}</span><span class="ok">{i < 2 ? 'OK' : !ready ? '…' : degraded ? '—' : 'OK'}</span>
       </div>
     {/each}
     <div class="meter"></div>
@@ -53,8 +79,9 @@
     color: var(--teal); text-transform: uppercase;
     font: 500 clamp(12px, 2.95vw, 16px)/1.4 ui-monospace, Menlo, monospace;
     cursor: auto;
-    animation: openScreen .34s 2.87s ease-in both;
   }
+  .opening { animation: openScreen .34s .12s ease-in both; }
+
   .core { width: min(480px, 84vw); animation: power .38s .16s both; }
   .identity,.row { display:flex; align-items:center; }
   .identity { justify-content:space-between; font-size:.82em; letter-spacing:.15em; color:#8ab8b6; }
@@ -73,7 +100,10 @@
   .meter { height:5px; margin-top:1.5em; background:#143436;
     mask-image:repeating-linear-gradient(90deg,black 0 8px,transparent 8px 11px); }
   .meter::before { content:''; display:block; height:100%; background:var(--teal);
-    transform-origin:left; animation: fill 2.25s .35s both; }
+    transform-origin:left; transform:scaleX(.86); animation: fill 2.25s .35s backwards; }
+  .ready .meter::before { transform:scaleX(1); transition:transform .15s; }
+  .boot:not(.ready) .meter { animation: pending 1.2s 2.6s infinite alternate; }
+  @keyframes pending { to { opacity:.5; } }
   .cursor { position:absolute; left:50%; top:50%; width:9px; height:19px;
     transform:translate(-50%,-50%); background:var(--teal);
     box-shadow:0 0 18px #3affeb; animation: fade .16s .2s both; }

@@ -28,7 +28,7 @@
       
       // Shake effect on error
       gsap.to(formContainer, {
-        x: [-5, 5, -5, 5, 0],
+        keyframes: [{ x: -5 }, { x: 5 }, { x: -5 }, { x: 5 }, { x: 0 }],
         duration: 0.4,
         ease: 'power1.inOut'
       });
@@ -41,7 +41,7 @@
       
       // Shake effect on error
       gsap.to(formContainer, {
-        x: [-5, 5, -5, 5, 0],
+        keyframes: [{ x: -5 }, { x: 5 }, { x: -5 }, { x: 5 }, { x: 0 }],
         duration: 0.4,
         ease: 'power1.inOut'
       });

@@ -122,11 +122,7 @@ export function hackingTypewriter(target: HTMLElement, text: string, speed: numb
     duration: text.length / speed,
     text: {
       value: text,
-      delimiter: "",
-      scramble: {
-        chars: "!<>-_\\/[]{}%#",
-        chance: 0.2
-      }
+      delimiter: ""
     },
     ease: "none"
   });

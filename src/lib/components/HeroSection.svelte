@@ -24,14 +24,14 @@
   let selectedOption = 0;
   
   // Handle option selection
-  function selectOption(optionId) {
+  function selectOption(optionId: string) {
     dispatch('optionSelected', {
       optionId
     });
   }
   
   // Handle keyboard navigation
-  function handleKeydown(event) {
+  function handleKeydown(event: KeyboardEvent) {
     if (document.querySelector('[data-boot]')) return;
     if (event.key === 'ArrowUp') {
       selectedOption = (selectedOption - 1 + options.length) % options.length;

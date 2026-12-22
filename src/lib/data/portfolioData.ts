@@ -18,7 +18,7 @@ export const portfolioData: PortfolioData = { // Apply the type
       "description": "A mobile and web platform that connects citizens with their elected representatives. Provides factual information on voting records to encourage informed dialogue between voters and politicians. Built using React Native with Firebase and MongoDB backend.",
       "technologies": ["React Native", "Firebase", "MongoDB", "Python", "Data Analytics"],
       "link": "https://penhole.com/",
-      "github": "https://github.com/yourusername/penhole",
+      "github": "https://github.com/tyree88",
       "preview": {
         "type": "image",
         "src": "/images/portfolio/Penhole.png"

@@ -15,8 +15,8 @@
     }
     // Keep the terminal on screen until the actual entrance art has decoded.
     const background = new Image();
-    background.src = '/images/start-screen.webp';
-    const logo = document.querySelector<HTMLImageElement>('.hero-container .logo-image');
+    background.src = '/media/01-hero-breach-glass.webp';
+    const logo = document.querySelector<HTMLImageElement>('.logo-img');
     let disposed = false;
     let minimumElapsed = false;
     let fallback: ReturnType<typeof setTimeout>;

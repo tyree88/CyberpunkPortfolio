@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import { onMount, onDestroy } from 'svelte';
   import * as THREE from 'three';
   import { cursorPosition } from '$lib/stores/cursorStore';
@@ -10,16 +10,16 @@
   export let density = 100; // Number of particles
   
   // Local vars
-  let container;
-  let scene;
-  let camera;
-  let renderer;
-  let particles;
+  let container: any;
+  let scene: any;
+  let camera: any;
+  let renderer: any;
+  let particles: any;
   let mouseX = 0;
   let mouseY = 0;
-  let width;
-  let height;
-  let animationFrame;
+  let width: number;
+  let height: number;
+  let animationFrame: number;
   
   // Create and initialize Three.js scene
   function initScene() {

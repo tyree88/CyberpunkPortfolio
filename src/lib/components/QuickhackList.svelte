@@ -10,7 +10,7 @@
     name: string;
     ramCost: number;
     icon: string;
-    category: 'expert' | 'intermediate' | 'advanced';
+    category: string;
     isLocked?: boolean;
   };
 

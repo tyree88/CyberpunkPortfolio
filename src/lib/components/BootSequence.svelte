@@ -2,121 +2,464 @@
   import { onMount } from 'svelte';
 
   export let finish: () => void;
+
+  let pct = 0;
   let ready = false;
+  let online = false;
   let opening = false;
   let degraded = false;
-  const steps = ['Initializing cyberdeck', 'Establishing neural link', 'Loading portfolio data'];
+  let hydrated = false;
+
+  const steps = [
+    { threshold: 22, label: 'POWERING UP CYBERDECK CORE', doneTag: 'OK' },
+    { threshold: 50, label: 'CALIBRATING KIROSHI OPTICS & BREACH HUD', doneTag: 'OK' },
+    { threshold: 78, label: 'MOUNTING 8 DEPLOYMENTS & 46 SKILL PERKS', doneTag: 'OK' },
+    { threshold: 100, label: 'IGNITING NEURAL INTERFACE', doneTag: 'ONLINE' }
+  ];
 
   onMount(() => {
-    // The animation starts in the server HTML. Hydration must not restart it.
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      finish();
-      return;
-    }
-    // Keep the terminal on screen until the actual entrance art has decoded.
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const duration = reduced ? 1600 : 2300;
+    const startTime = performance.now();
+    hydrated = true;
+
+    let disposed = false;
+    let rafId = 0;
+    let holdTimer: ReturnType<typeof setTimeout> | null = null;
+    let finishTimer: ReturnType<typeof setTimeout> | null = null;
+
     const background = new Image();
     background.src = '/media/01-hero-breach-glass.webp';
     const logo = document.querySelector<HTMLImageElement>('.logo-img');
-    let disposed = false;
-    let minimumElapsed = false;
-    let fallback: ReturnType<typeof setTimeout>;
-    function openIfReady() {
-      if (!ready || !minimumElapsed || opening) return;
-      opening = true;
-      fallback = setTimeout(finish, 650);
-    }
-    function loaded(failed: boolean) {
+
+    const markReady = (failed: boolean) => {
       if (disposed || ready) return;
       degraded = failed;
       ready = true;
-      openIfReady();
-    }
-    const minimum = setTimeout(() => {
-      minimumElapsed = true;
-      openIfReady();
-    }, 2870);
-    const timeout = setTimeout(() => loaded(true), 12000);
-    Promise.allSettled([background.decode(), logo?.decode()]).then(results =>
-      loaded(!logo || results.some(result => result.status === 'rejected'))
-    );
+    };
+
+    const decodeTimeout = setTimeout(() => markReady(true), 8000);
+    const decodeTargets: Promise<unknown>[] = [background.decode()];
+    if (logo) decodeTargets.push(logo.decode());
+    Promise.allSettled(decodeTargets).then((results) => {
+      markReady(results.some((r) => r.status === 'rejected'));
+    });
+
+    const ignite = () => {
+      if (disposed || online) return;
+      online = true;
+      pct = 100;
+      holdTimer = setTimeout(() => {
+        if (disposed) return;
+        opening = true;
+        finishTimer = setTimeout(() => {
+          if (!disposed) finish();
+        }, reduced ? 280 : 420);
+      }, 360);
+    };
+
+    const tick = (now: number) => {
+      if (disposed || online) return;
+      const elapsed = now - startTime;
+      const raw = Math.min(1, elapsed / duration);
+      // Smooth ease-out curve so the bar surges on power-up and settles briskly into 100%
+      const eased = 1 - Math.pow(1 - raw, 2.05);
+      const target = Math.round(eased * 100);
+
+      if (!ready && target >= 92) {
+        pct = 92;
+      } else {
+        pct = Math.max(pct, target);
+      }
+
+      if (pct >= 100 && ready) {
+        ignite();
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+
     return () => {
       disposed = true;
-      clearTimeout(minimum);
-      clearTimeout(timeout);
-      clearTimeout(fallback);
+      if (rafId) cancelAnimationFrame(rafId);
+      clearTimeout(decodeTimeout);
+      if (holdTimer) clearTimeout(holdTimer);
+      if (finishTimer) clearTimeout(finishTimer);
     };
   });
 </script>
 
-<div class="boot" class:opening class:ready data-boot
-  onanimationend={(event) => { if (opening && event.target === event.currentTarget) finish(); }}
-  role="status" aria-label="Starting Tyree Pearson’s portfolio">
-  <div class="core" aria-hidden="true">
-    <div class="identity"><b>TP<span> //</span> CYBERDECK</b><span>BOOT &nbsp; 01</span></div>
-    <svg viewBox="0 0 480 86" fill="none" stroke="currentColor">
-      <path d="M0 43H480" opacity=".24"/>
-      <path class="trace" d="M0 43H124l8-4 6 7 10-3h30l8-11 7 21 7-10h12l8-5 7 9 9-42 10 75 8-47 8 14 7-4h25l6-9 7 16 7-7h34l6-4 9 4h117" stroke-width="2"/>
-      <circle cx="240" cy="43" r="2" fill="currentColor"/>
-    </svg>
-    {#each steps as step, i}
-      <div class="row" style="--delay:{0.43 + i * 0.69}s">
-        <span class="prompt">›</span><span class="text">{step}</span><span class="ok">{i < 2 ? 'OK' : !ready ? '…' : degraded ? '—' : 'OK'}</span>
+<div
+  class="boot"
+  class:opening
+  class:online
+  class:hydrated
+  data-boot
+  onanimationend={(event) => {
+    if (opening && event.target === event.currentTarget) finish();
+  }}
+  role="status"
+  aria-label="Powering on Tyree Pearson portfolio cyberdeck"
+>
+  <div class="boot-glow" aria-hidden="true"></div>
+  <div class="boot-scanlines" aria-hidden="true"></div>
+
+  <div class="power-panel">
+    <div class="corner tl" aria-hidden="true"></div>
+    <div class="corner tr" aria-hidden="true"></div>
+    <div class="corner bl" aria-hidden="true"></div>
+    <div class="corner br" aria-hidden="true"></div>
+
+    <div class="top-row">
+      <span class="sys-tag">POWER SEQUENCE // NIGHT_CITY_OS v2.026</span>
+      <span class="status-pill" class:live={online}>
+        {online ? 'SYSTEM ONLINE' : 'TURNING ON...'}
+      </span>
+    </div>
+
+    <div class="title-row">
+      <div class="deck-name">TYREE PEARSON <span>//</span> CYBERDECK</div>
+      <div class="pct-readout" class:done={online}>{pct}<small>%</small></div>
+    </div>
+
+    <div class="bar-frame" class:done={online} aria-hidden="true">
+      <div class="bar-fill" style="--fill: {pct}%;">
+        <div class="bar-sheen"></div>
       </div>
-    {/each}
-    <div class="meter"></div>
+      <div class="bar-cells"></div>
+    </div>
+
+    <div class="subsystems" aria-hidden="true">
+      {#each steps as step, i}
+        {@const done = pct >= step.threshold || online}
+        {@const active = !done && (i === 0 || pct >= steps[i - 1].threshold)}
+        <div class="sub-row" class:done class:active>
+          <span class="sub-prompt">{done ? '■' : active ? '▸' : '·'}</span>
+          <span class="sub-text">{step.label}</span>
+          <span class="sub-state">
+            {#if done}
+              {i === 3 && degraded ? 'READY' : step.doneTag}
+            {:else if active}
+              LOAD...
+            {:else}
+              WAIT
+            {/if}
+          </span>
+        </div>
+      {/each}
+    </div>
   </div>
-  <div class="cursor" aria-hidden="true"></div>
-  <button onkeydown={(event) => event.stopPropagation()} onclick={finish}>Skip boot →</button>
+
+  <button
+    type="button"
+    class="skip-btn"
+    onkeydown={(event) => event.stopPropagation()}
+    onclick={finish}
+  >
+    Skip boot →
+  </button>
 </div>
 
 <style>
   .boot {
-    --teal: #68ffea;
-    position: fixed; inset: 0; z-index: 1000;
-    display: grid; place-items: center;
-    background: repeating-linear-gradient(transparent 0 3px,#0002 3px 4px),
-                radial-gradient(ellipse at center,#05201f 0%,#02090b 40%,#000 77%);
-    color: var(--teal); text-transform: uppercase;
-    font: 500 clamp(12px, 2.95vw, 16px)/1.4 ui-monospace, Menlo, monospace;
-    cursor: auto;
+    --red: #ff003c;
+    --cyan: #00f0ff;
+    --yellow: #fcee0a;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    background: #020306;
+    color: #fff;
+    font-family: 'Roboto Mono', ui-monospace, Menlo, monospace;
+    overflow: hidden;
   }
-  .opening { animation: openScreen .34s .12s ease-in both; }
 
-  .core { width: min(480px, 84vw); animation: power .38s .16s both; }
-  .identity,.row { display:flex; align-items:center; }
-  .identity { justify-content:space-between; font-size:.82em; letter-spacing:.15em; color:#8ab8b6; }
-  b { color:#effffb; }
-  b span,.prompt { color:#ffcd57; }
-  svg { width:100%; display:block; margin:.8em 0; }
-  .trace {
-    stroke-dasharray: 670; filter: drop-shadow(0 0 4px #02ffc5);
-    animation: trace 1.2s .25s ease-out backwards;
+  .boot.opening {
+    animation: visorOpen 0.4s cubic-bezier(0.7, 0, 0.25, 1) forwards;
   }
-  .row { min-height:2.1em; gap:.8em; animation: reveal .01s var(--delay) both; }
-  .text { letter-spacing:.05em; color:#ccfff6; white-space:nowrap; clip-path:inset(0);
-          animation: type .46s var(--delay) steps(24) both; }
-  .ok { margin-left:auto; font-size:.8em; letter-spacing:.1em;
-        animation: reveal .1s calc(var(--delay) + .5s) both; }
-  .meter { height:5px; margin-top:1.5em; background:#143436;
-    mask-image:repeating-linear-gradient(90deg,black 0 8px,transparent 8px 11px); }
-  .meter::before { content:''; display:block; height:100%; background:var(--teal);
-    transform-origin:left; transform:scaleX(.86); animation: fill 2.25s .35s backwards; }
-  .ready .meter::before { transform:scaleX(1); transition:transform .15s; }
-  .boot:not(.ready) .meter { animation: pending 1.2s 2.6s infinite alternate; }
-  @keyframes pending { to { opacity:.5; } }
-  .cursor { position:absolute; left:50%; top:50%; width:9px; height:19px;
-    transform:translate(-50%,-50%); background:var(--teal);
-    box-shadow:0 0 18px #3affeb; animation: fade .16s .2s both; }
-  button { position:absolute; bottom:max(22px,env(safe-area-inset-bottom)); right:5%;
-    font:inherit; font-size:.8em; letter-spacing:.08em; cursor:pointer; min-height:44px;
-    border:0; background:transparent; color:#98bdba; animation: reveal .2s .55s both; }
-  button:focus-visible { outline:2px solid var(--teal); }
-  @keyframes power { from { opacity:0; transform:scaleY(.04); } }
-  @keyframes reveal { from { opacity:0; } }
-  @keyframes trace { from { stroke-dashoffset:670; } }
-  @keyframes type { from { clip-path:inset(0 100% 0 0); } }
-  @keyframes fill { from { transform:scaleX(0); } 48% { transform:scaleX(.44); } 67% { transform:scaleX(.54); } }
-  @keyframes fade { to { opacity:0; } }
-  @keyframes openScreen { to { clip-path:inset(50% 0); visibility:hidden; } from { clip-path:inset(0); } }
-  @media (prefers-reduced-motion:reduce) { .boot { display:none; } }
+
+  .boot-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 45%, rgba(0, 240, 255, 0.14) 0%, rgba(255, 0, 60, 0.08) 40%, rgba(0, 0, 0, 0.92) 78%);
+    transition: opacity 0.3s ease;
+  }
+  .boot.online .boot-glow {
+    background:
+      radial-gradient(ellipse at 50% 48%, rgba(252, 238, 10, 0.22) 0%, rgba(0, 240, 255, 0.18) 38%, rgba(0, 0, 0, 0.88) 80%);
+  }
+
+  .boot-scanlines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 2px,
+      rgba(0, 0, 0, 0.34) 2px,
+      rgba(0, 0, 0, 0.34) 4px
+    );
+  }
+
+  .power-panel {
+    position: relative;
+    z-index: 2;
+    width: min(580px, 90vw);
+    padding: 1.55rem 1.7rem 1.4rem;
+    background: rgba(5, 8, 16, 0.92);
+    border: 1px solid rgba(0, 240, 255, 0.48);
+    box-shadow:
+      0 0 38px rgba(0, 240, 255, 0.16),
+      0 0 70px rgba(255, 0, 60, 0.1),
+      inset 0 0 24px rgba(0, 240, 255, 0.06);
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+    animation: crtPowerOn 0.28s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .boot.online .power-panel {
+    border-color: var(--yellow);
+    box-shadow:
+      0 0 42px rgba(252, 238, 10, 0.34),
+      0 0 24px rgba(0, 240, 255, 0.28),
+      inset 0 0 28px rgba(252, 238, 10, 0.12);
+  }
+
+  .corner {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--red);
+    pointer-events: none;
+  }
+  .corner.tl { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+  .corner.tr { top: -1px; right: 14px; border-left: 0; border-bottom: 0; }
+  .corner.bl { bottom: -1px; left: 14px; border-right: 0; border-top: 0; }
+  .corner.br { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+
+  .top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.64);
+    margin-bottom: 0.8rem;
+  }
+
+  .status-pill {
+    padding: 0.18rem 0.5rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #ff6b8b;
+    background: rgba(255, 0, 60, 0.14);
+    border: 1px solid rgba(255, 0, 60, 0.65);
+  }
+  .status-pill.live {
+    color: #000;
+    background: var(--yellow);
+    border-color: var(--yellow);
+    box-shadow: 0 0 16px rgba(252, 238, 10, 0.7);
+  }
+
+  .title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.8rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .deck-name {
+    font-family: 'Chakra Petch', 'Roboto Mono', sans-serif;
+    font-size: clamp(1rem, 3vw, 1.38rem);
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    color: #f4fdff;
+  }
+  .deck-name span {
+    color: var(--red);
+  }
+
+  .pct-readout {
+    font-family: 'Chakra Petch', 'Roboto Mono', sans-serif;
+    font-size: clamp(1.4rem, 4vw, 1.95rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--cyan);
+    text-shadow: 0 0 14px rgba(0, 240, 255, 0.7);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .pct-readout small {
+    font-size: 0.62em;
+    margin-left: 1px;
+    color: rgba(255, 255, 255, 0.75);
+  }
+  .pct-readout.done {
+    color: var(--yellow);
+    text-shadow: 0 0 18px rgba(252, 238, 10, 0.9);
+  }
+
+  /* PROMINENT 26PX SEGMENTED POWER BAR */
+  .bar-frame {
+    position: relative;
+    width: 100%;
+    height: 26px;
+    background: #060d18;
+    border: 1.5px solid rgba(0, 240, 255, 0.72);
+    box-shadow:
+      inset 0 0 12px rgba(0, 0, 0, 0.9),
+      0 0 16px rgba(0, 240, 255, 0.25);
+    overflow: hidden;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    margin-bottom: 1.15rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .bar-frame.done {
+    border-color: var(--yellow);
+    box-shadow: 0 0 24px rgba(252, 238, 10, 0.6);
+  }
+
+  .bar-fill {
+    position: relative;
+    height: 100%;
+    width: var(--fill, 0%);
+    background: linear-gradient(90deg, var(--red) 0%, #00d2ff 54%, var(--cyan) 80%, var(--yellow) 100%);
+    box-shadow: 0 0 18px rgba(0, 240, 255, 0.85);
+    transition: width 0.06s linear;
+  }
+  .boot:not(.hydrated) .bar-fill {
+    animation: ssrBootFill 2.3s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+  }
+
+  .bar-sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.35) 86%,
+      rgba(255, 255, 255, 0.85) 100%
+    );
+  }
+
+  .bar-cells {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 18px,
+      rgba(2, 5, 10, 0.78) 18px,
+      rgba(2, 5, 10, 0.78) 22px
+    );
+  }
+
+  .subsystems {
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    border-top: 1px solid rgba(0, 240, 255, 0.22);
+    padding-top: 0.8rem;
+  }
+
+  .sub-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.36);
+    transition: color 0.16s ease;
+  }
+  .sub-row.active {
+    color: var(--cyan);
+  }
+  .sub-row.done {
+    color: #e8fcff;
+  }
+  .sub-prompt {
+    width: 12px;
+    text-align: center;
+    color: var(--red);
+  }
+  .sub-row.active .sub-prompt {
+    color: var(--yellow);
+  }
+  .sub-row.done .sub-prompt {
+    color: #5ef2c8;
+  }
+  .sub-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sub-state {
+    margin-left: auto;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    font-size: 0.62rem;
+  }
+  .sub-row.done .sub-state {
+    color: var(--yellow);
+  }
+
+  .skip-btn {
+    position: absolute;
+    bottom: max(22px, env(safe-area-inset-bottom));
+    right: 5%;
+    font-family: inherit;
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    min-height: 44px;
+    padding: 0 0.9rem;
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    background: rgba(2, 6, 14, 0.78);
+    color: #a8edf2;
+    transition: all 0.15s ease;
+  }
+  .skip-btn:hover {
+    border-color: var(--yellow);
+    color: var(--yellow);
+  }
+  .skip-btn:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+
+  @keyframes crtPowerOn {
+    0% { opacity: 0; transform: scaleY(0.03) scaleX(0.75); }
+    45% { opacity: 1; transform: scaleY(0.06) scaleX(1); }
+    100% { opacity: 1; transform: scaleY(1) scaleX(1); }
+  }
+  @keyframes ssrBootFill {
+    from { width: 0%; }
+    to { width: 92%; }
+  }
+  @keyframes visorOpen {
+    0% { clip-path: inset(0 0 0 0); opacity: 1; }
+    100% { clip-path: inset(50% 0 50% 0); opacity: 0; visibility: hidden; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .power-panel { animation: none; }
+    .boot.opening { animation: simpleFade 0.28s ease forwards; }
+    @keyframes simpleFade {
+      from { opacity: 1; }
+      to { opacity: 0; visibility: hidden; }
+    }
+  }
 </style>

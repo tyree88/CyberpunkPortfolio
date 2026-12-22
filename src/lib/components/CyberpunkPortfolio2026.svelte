@@ -195,7 +195,8 @@
     if (!browser) return;
     try {
       const nextPath = mode === 'cyberware' && window.location.pathname === '/my-life' ? '/my-life' : '/';
-      window.history.replaceState(null, '', `${nextPath}#${hash}`);
+      const nextUrl = mode === 'start' ? nextPath : `${nextPath}#${hash}`;
+      window.history.replaceState(null, '', nextUrl);
     } catch {
       // ignore history errors in sandboxed frames
     }

@@ -1,439 +1,207 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { gsap } from 'gsap';
-  import { currentSection, navigateTo, goBack } from '$lib/stores/navigationStore';
-  import GlitchText from './GlitchText.svelte';
-  import { browser } from '$app/environment';
-  
-  type QuickhackItem = {
-    id: string;
-    name: string;
-    ramCost: number;
-    icon: string;
-    category: string;
-    isLocked?: boolean;
-  };
-
-  const quickhacks: QuickhackItem[] = [
-    { 
-      id: 'about', 
-      name: 'PROFILE', 
-      ramCost: 2, 
-      icon: '🔍', 
-      category: 'whoami' 
-    },
-    { 
-      id: 'projects', 
-      name: 'PROJECTS', 
-      ramCost: 5, 
-      icon: '💻', 
-      category: 'ls -la' 
-    },
-    { 
-      id: 'experience', 
-      name: 'EXPERIENCE', 
-      ramCost: 6, 
-      icon: '🧠', 
-      category: 'history' 
-    },
-    { 
-      id: 'skills', 
-      name: 'SKILLS', 
-      ramCost: 3, 
-      icon: '🔧', 
-      category: 'chmod' 
-    },
-    { 
-      id: 'contact', 
-      name: 'PING', 
-      ramCost: 1, 
-      icon: '📡', 
-      category: 'telnet' 
-    }
+  import { sections } from '$lib/stores/navigationStore';
+  export let section = 'Home';
+  export let sidebar = false;
+  const entries = ['Projects', ...sections.filter((s) => s !== 'Projects'), 'Life'];
+  const icons = [
+    'M2 6V4h7l3 3h10v13H2z M2 10h20',
+    'M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M4 21v-3q0-4 8-4t8 4v3z',
+    'M3 7h18v13H3z M8 7V4h8v3 M3 12h18M10 12v2h4v-2',
+    'M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3',
+    'M2 5h20v14H2z M2 5l10 8L22 5',
+    'M1 12h6l3-9 4 18 3-9h6',
   ];
-
-  let hoveredItem: string | null = null;
-
-  function selectSection(id: string) {
-    gsap.to('.quick-hack-item', {
-      opacity: 0.7,
-      color: '#49c5b6',
-      backgroundColor: 'rgba(0, 0, 0, 0.7)',
-      duration: 0.3
-    });
-
-    gsap.to(`.quick-hack-item[data-id="${id}"]`, {
-      opacity: 1,
-      color: '#ECD06F',
-      backgroundColor: 'rgba(73, 197, 182, 0.2)',
-      duration: 0.3
-    });
-
-    // Create glitch effect on selection
-    const timeline = gsap.timeline();
-    timeline
-      .to('.content-wrapper', { 
-        x: 3, 
-        opacity: 0.8, 
-        duration: 0.05 
-      })
-      .to('.content-wrapper', { 
-        x: -3, 
-        opacity: 0.9, 
-        duration: 0.05 
-      })
-      .to('.content-wrapper', { 
-        x: 0, 
-        opacity: 1, 
-        duration: 0.05 
-      });
-
-    // Use navigateTo instead of directly setting currentSection
-    // This will update the navigation history
-    navigateTo(id);
+  let selected = 0;
+  $: selected = Math.max(0, entries.indexOf(section));
+  let nav: HTMLElement;
+  let lastWheel = -Infinity;
+  function move(delta: number) {
+    selected = (selected + delta + entries.length) % entries.length;
+    nav.querySelectorAll('a')[selected].focus({ preventScroll: true });
   }
-
-  function handleHover(id: string | null) {
-    hoveredItem = id;
+  function wheel(event: WheelEvent) {
+    if (
+      event.ctrlKey ||
+      !event.deltaY ||
+      Math.abs(event.deltaX) > Math.abs(event.deltaY) ||
+      !nav.offsetWidth
+    )
+      return;
+    const dialog = document.querySelector('dialog[open]');
+    if (dialog && !dialog.contains(nav)) return;
+    const container = sidebar ? nav.parentElement : dialog ?? document.documentElement;
+    if (container && container.scrollHeight > container.clientHeight) {
+      if (!nav.contains(event.target as Node)) return;
+      if (event.deltaY > 0 ? selected === entries.length - 1 : selected === 0) return;
+    }
+    if (sidebar && !nav.parentElement?.contains(event.target as Node)) return;
+    const rect = nav.getBoundingClientRect();
+    if (rect.top < 0 || rect.bottom > innerHeight) return;
+    event.preventDefault();
+    if (event.timeStamp - lastWheel < 110) return;
+    lastWheel = event.timeStamp;
+    move(Math.sign(event.deltaY));
   }
-
-  // Function to handle back navigation
-  function handleBack() {
-    // Attempt to go back to previous section
-    const success = goBack();
-    
-    if (success) {
-      // Get current section to update UI
-      let currentSectionValue = 'about'; 
-      const unsubscribe = currentSection.subscribe(value => {
-        currentSectionValue = value;
-      });
-      unsubscribe();
-      
-      // Update UI to reflect the new section
-      gsap.to('.quick-hack-item', {
-        opacity: 0.7,
-        color: '#49c5b6',
-        backgroundColor: 'rgba(0, 0, 0, 0.7)',
-        duration: 0.3
-      });
-
-      gsap.to(`.quick-hack-item[data-id="${currentSectionValue}"]`, {
-        opacity: 1,
-        color: '#ECD06F',
-        backgroundColor: 'rgba(73, 197, 182, 0.2)',
-        duration: 0.3
-      });
-      
-      // Create glitch effect on back navigation
-      const timeline = gsap.timeline();
-      timeline
-        .to('.content-wrapper', { 
-          x: -3, 
-          opacity: 0.8, 
-          duration: 0.05 
-        })
-        .to('.content-wrapper', { 
-          x: 3, 
-          opacity: 0.9, 
-          duration: 0.05 
-        })
-        .to('.content-wrapper', { 
-          x: 0, 
-          opacity: 1, 
-          duration: 0.05 
-        });
+  function navigate(event: KeyboardEvent) {
+    if (
+      sidebar &&
+      (!nav.contains(document.activeElement) ||
+        !nav.offsetWidth ||
+        document.querySelector('dialog[open]'))
+    )
+      return;
+    if (event.altKey || event.metaKey || event.ctrlKey || document.querySelector('dialog[open].intro'))
+      return;
+    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      move(event.key === 'ArrowUp' ? -1 : 1);
+      nav.querySelectorAll('a')[selected].scrollIntoView({ block: 'nearest' });
+    } else if (
+      event.key === 'Enter' &&
+      !event.repeat &&
+      (nav.contains(event.target as Node) ||
+        event.target === document.body ||
+        event.target === nav.closest('dialog') ||
+        event.target === document.querySelector('main'))
+    ) {
+      event.preventDefault();
+      nav.querySelectorAll('a')[selected].click();
     }
   }
-  
-  // Handle keyboard events for navigation
-  function handleKeydown(event: KeyboardEvent) {
-    // Q key for back navigation
-    if (event.key.toLowerCase() === 'q') {
-      handleBack();
-    }
-  }
-  
-  onMount(() => {
-    // Set default section and highlight it
-    selectSection('about');
-    
-    // Explicitly highlight the about section with higher opacity
-    gsap.to('.quick-hack-item[data-id="about"]', {
-      opacity: 1,
-      color: '#ECD06F',
-      backgroundColor: 'rgba(73, 197, 182, 0.2)',
-      duration: 0.3,
-      delay: 0.5 // Add a small delay to ensure it happens after initial animations
-    });
-    
-    // Stagger animate in items
-    gsap.from('.quick-hack-item', {
-      y: 20,
-      opacity: 0,
-      duration: 0.4,
-      stagger: 0.1,
-      ease: 'power2.out',
-      onComplete: () => {
-        // Ensure about section remains highlighted after animation
-        gsap.to('.quick-hack-item[data-id="about"]', {
-          opacity: 1,
-          color: '#ECD06F',
-          backgroundColor: 'rgba(73, 197, 182, 0.2)',
-          duration: 0.3
-        });
-      }
-    });
-    
-    // Add keyboard event listener
-    if (browser) {
-      window.addEventListener('keydown', handleKeydown);
-      
-      // Clean up event listener on component unmount
-      return () => {
-        window.removeEventListener('keydown', handleKeydown);
-      };
-    }
-  });
 </script>
 
-<div class="quickhack-panel">
-  <div class="panel-header">
-    <GlitchText text="AVAILABLE QUICKHACKS:" />
+<svelte:window on:keydown={navigate} on:wheel|nonpassive={wheel} />
+<nav class:sidebar bind:this={nav} aria-label="Portfolio">
+  <div class="label">
+    <b></b>
+    {sidebar ? 'Navigation' : section === 'Home' ? 'Main menu' : 'Paused'} <i></i> 0{selected + 1} / 06
   </div>
-  
-  <div class="quickhack-list">
-    {#each quickhacks as quickhack}
-      <div 
-        class="quick-hack-item" 
-        data-id={quickhack.id}
-        class:locked={quickhack.isLocked}
-        on:click={() => !quickhack.isLocked && selectSection(quickhack.id)}
-        on:keydown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            !quickhack.isLocked && selectSection(quickhack.id);
-          }
-        }}
-        on:mouseenter={() => handleHover(quickhack.id)}
-        on:mouseleave={() => handleHover(null)}
-        role="button"
-        tabindex="0"
-      >
-        <div class="hack-details">
-          <span class="hack-name">
-            {quickhack.name}
-          </span>
-          <div class="hack-tags">
-            <span class="tag">{quickhack.category.toUpperCase()}</span>
-            {#if quickhack.category === 'advanced'}
-              <span class="tag">TRACEABLE</span>
-            {/if}
-          </div>
-        </div>
-        
-        <div class="ram-cost">
-          <span class="cost-value">
-            <span class="plus-sign">+</span> {quickhack.ramCost}
-          </span>
-          <span class="cost-icon">{quickhack.icon}</span>
-        </div>
-      </div>
-    {/each}
-  </div>
-  
-  <div class="panel-footer">
-    <div class="key-hint">
-      <span class="key">F</span>
-      <span class="hint">EXECUTE</span>
-    </div>
-    <div 
-      class="key-hint" 
-      on:click={handleBack} 
-      on:keydown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handleBack();
-        }
-      }}
-      role="button" 
-      tabindex="0"
+  {#each entries as name, i}
+    <a
+      class:active={selected === i}
+      on:click={() => nav.closest('dialog')?.close()}
+      on:pointermove={() => (selected = i)}
+      on:focus={() => (selected = i)}
+      aria-current={section === name ? 'page' : undefined}
+      href={name === 'Life' ? '/my-life' : `/?section=${name.toLowerCase()}`}
     >
-      <span class="key">Q</span>
-      <span class="hint">PREVIOUS</span>
-    </div>
-  </div>
-</div>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d={icons[i]} /></svg>
+      {name === 'Skills' ? 'Skill tree' : name}
+      <span aria-hidden="true">❯❯</span>
+    </a>
+  {/each}
+</nav>
 
 <style>
-  .quickhack-panel {
-    display: flex;
-    flex-direction: column;
-    background-color: rgba(0, 0, 0, 0.7);
-    border-right: 1px solid #49c5b6;
-    box-shadow: 0 0 15px rgba(73, 197, 182, 0.2);
-    width: 350px;
-    height: 100%;
-    overflow: hidden;
-  }
-
-  .panel-header {
-    padding: 1rem;
-    border-bottom: 1px solid rgba(73, 197, 182, 0.5);
-    color: #49c5b6;
-    font-size: 1rem;
+  nav {
+    width: min(100%, 415px);
     text-transform: uppercase;
+  }
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font: bold 13px monospace;
+    letter-spacing: 2px;
+    color: #ff706c;
+    margin: 0 0 13px;
+  }
+  i {
+    flex: 1;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.55;
+  }
+  b {
+    height: 12px;
+    width: 26px;
+    background: repeating-linear-gradient(115deg, currentColor 0 4px, transparent 4px 7px);
+  }
+  a {
+    color: #ff746e;
+    text-decoration: none;
+    font:
+      700 clamp(20px, 2.7vh, 30px)/1 'Arial Narrow',
+      Arial,
+      sans-serif;
+    letter-spacing: 1.4px;
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    min-height: clamp(46px, 6.2vh, 70px);
+    padding: 0 24px;
+    border-left: 3px solid #fe595862;
+    margin: 4px 0;
+    background: linear-gradient(90deg, #350e16aa, transparent);
+    position: relative;
+  }
+  svg {
+    width: 23px;
+    height: 23px;
+    stroke-width: 1.7;
+  }
+  span {
+    margin-left: auto;
+    visibility: hidden;
+    font-size: 17px;
+    letter-spacing: -2px;
+  }
+  .active {
+    background: #5af6f5;
+    color: #041617;
+    border-color: white;
+    clip-path: polygon(
+      0 0,
+      76% 0,
+      78% 8%,
+      100% 8%,
+      100% calc(100% - 14px),
+      calc(100% - 14px) 100%,
+      0 100%
+    );
+    animation: lock 0.15s steps(2);
+  }
+  .active span {
+    visibility: visible;
+  }
+  .active:focus-visible {
+    box-shadow: inset 0 0 0 3px white;
+  }
+  @keyframes lock {
+    from {
+      transform: translateX(-6px);
+      filter: brightness(1.6);
+    }
+  }
+  @media (max-width: 700px) {
+    a {
+      font-size: 19px;
+      min-height: clamp(44px, 5.9svh, 56px);
+      padding: 0 15px;
+    }
+    nav {
+      width: 100%;
+    }
+  }
+  .sidebar a {
+    font: bold 17px monospace;
+    letter-spacing: 1px;
+    gap: 12px;
+    padding: 0 14px;
+    min-height: clamp(44px, 6vh, 62px);
+  }
+  .sidebar .label {
+    font-size: 11px;
     letter-spacing: 1px;
   }
-
-  .quickhack-list {
-    flex: 1;
-    overflow-y: auto;
-    padding: 0.5rem;
+  .sidebar svg {
+    width: 19px;
   }
-
-  .quick-hack-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 0.5rem 0;
-    padding: 0.8rem;
-    background-color: rgba(0, 0, 0, 0.7);
-    border: 1px solid rgba(73, 197, 182, 0.3);
-    position: relative;
-    cursor: pointer;
-    transition: all 0.2s ease;
+  .sidebar a[aria-current]:not(.active) {
+    border-color: var(--teal);
+    color: var(--teal);
   }
-
-  .quick-hack-item:before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 4px;
-    height: 100%;
-    background-color: #49c5b6;
-    opacity: 0.7;
-  }
-
-  .quick-hack-item:hover {
-    background-color: rgba(73, 197, 182, 0.2);
-    border-color: rgba(73, 197, 182, 0.7);
-    box-shadow: 0 0 10px rgba(73, 197, 182, 0.3);
-  }
-
-  .hack-details {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .hack-name {
-    font-size: 1rem;
-    margin-bottom: 0.3rem;
-    letter-spacing: 0.5px;
-  }
-
-  .hack-tags {
-    display: flex;
-    gap: 0.5rem;
-  }
-
-  .tag {
-    font-size: 0.6rem;
-    color: rgba(73, 197, 182, 0.7);
-    padding: 0.1rem 0.3rem;
-    background-color: rgba(0, 0, 0, 0.5);
-    border: 1px solid rgba(73, 197, 182, 0.3);
-  }
-
-  .ram-cost {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .cost-value {
-    font-size: 1.1rem;
-    color: #49c5b6;
-  }
-
-  .plus-sign {
-    font-size: 0.8rem;
-    font-weight: bold;
-  }
-
-  .cost-icon {
-    font-size: 1.2rem;
-  }
-
-  .locked {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .locked .hack-name {
-    text-decoration: line-through;
-    color: #ff5252;
-  }
-
-  .locked:before {
-    background-color: #ff5252;
-  }
-
-  .panel-footer {
-    display: flex;
-    justify-content: space-around;
-    padding: 1rem;
-    border-top: 1px solid rgba(73, 197, 182, 0.5);
-  }
-
-  .key-hint {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .key {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 25px;
-    height: 25px;
-    background-color: rgba(73, 197, 182, 0.2);
-    border: 1px solid #49c5b6;
-    color: #ECD06F;
-    font-size: 0.8rem;
-  }
-
-  .hint {
-    color: #49c5b6;
-    font-size: 0.8rem;
-  }
-
-  /* Custom scrollbar */
-  .quickhack-list::-webkit-scrollbar {
-    width: 5px;
-  }
-
-  .quickhack-list::-webkit-scrollbar-track {
-    background: rgba(0, 0, 0, 0.3);
-  }
-
-  .quickhack-list::-webkit-scrollbar-thumb {
-    background: rgba(73, 197, 182, 0.5);
-  }
-
-  .quickhack-list::-webkit-scrollbar-thumb:hover {
-    background: rgba(73, 197, 182, 0.8);
-  }
-
-  @media (max-width: 768px) {
-    .quickhack-panel {
-      width: 100%;
-      height: auto;
-      max-height: 40vh;
-      border-right: none;
-      border-bottom: 1px solid #49c5b6;
-    }
+  a:active {
+    filter: brightness(1.45);
   }
 </style>

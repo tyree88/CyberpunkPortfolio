@@ -194,9 +194,9 @@
   function syncUrl(hash: string) {
     if (!browser) return;
     try {
-      const nextPath = mode === 'cyberware' && window.location.pathname === '/my-life' ? '/my-life' : '/';
+      const nextPath = window.location.pathname;
       const nextUrl = mode === 'start' ? nextPath : `${nextPath}#${hash}`;
-      window.history.replaceState(null, '', nextUrl);
+      window.history.replaceState(window.history.state, '', nextUrl);
     } catch {
       // ignore history errors in sandboxed frames
     }
@@ -205,11 +205,11 @@
   function syncVideos() {
     if (!browser) return;
     if (bgStartEl) {
-      if (mode === 'start') bgStartEl.play().catch(() => {});
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && mode === 'start') bgStartEl.play().catch(() => {});
       else bgStartEl.pause();
     }
     if (bgDeckEl) {
-      if (mode === 'deck') bgDeckEl.play().catch(() => {});
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && mode === 'deck') bgDeckEl.play().catch(() => {});
       else bgDeckEl.pause();
     }
   }
@@ -635,7 +635,6 @@
       bind:this={bgStartEl}
       class:active={mode === 'start'}
       src="/media/01-hero-breach-loop.mp4"
-      autoplay
       loop
       muted
       playsinline
@@ -690,6 +689,7 @@
         </span>
       </button>
       <div class="enter-tags">
+        <a class="enter-tag" href="/">← Main menu</a>
         <button type="button" class="enter-tag" on:click={() => triggerDive('deck', 'profile')}>Profile</button>
         <button type="button" class="enter-tag" on:click={() => triggerDive('deck', 'projects')}>Projects</button>
         <button type="button" class="enter-tag" on:click={() => triggerDive('deck', 'experience')}>Experience</button>

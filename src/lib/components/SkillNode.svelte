@@ -65,9 +65,6 @@
     z-index: 10; /* Bring to front on hover */
   }
 
-  .skill-name {
-    /* Add styles if needed */
-  }
 
   /* Consider adding a cyberpunk font via @font-face in your global styles */
   /* @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap'); */

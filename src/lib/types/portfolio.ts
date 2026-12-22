@@ -9,8 +9,8 @@ export interface Project {
   title: string;
   description: string;
   technologies: string[];
-  link: string;
-  github?: string;
+  status: "Completed" | "In progress";
+  link?: string;
   preview?: ProjectPreview; // Use the ProjectPreview interface
 }
 
@@ -43,7 +43,6 @@ export interface SkillsByCategory {
 
 export interface ContactInfo {
     email: string;
-    linkedin: string;
     github: string;
 }
 

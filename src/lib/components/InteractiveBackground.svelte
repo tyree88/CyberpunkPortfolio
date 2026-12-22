@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, onDestroy } from 'svelte';
+  import { onMount } from 'svelte';
   import * as THREE from 'three';
   import { cursorPosition } from '$lib/stores/cursorStore';
   import { browser } from '$app/environment';
@@ -10,11 +10,11 @@
   export let density = 100; // Number of particles
   
   // Local vars
-  let container: any;
-  let scene: any;
-  let camera: any;
-  let renderer: any;
-  let particles: any;
+  let container: HTMLDivElement;
+  let scene: THREE.Scene;
+  let camera: THREE.PerspectiveCamera;
+  let renderer: THREE.WebGLRenderer;
+  let particles: THREE.Points<THREE.BufferGeometry, THREE.PointsMaterial>;
   let mouseX = 0;
   let mouseY = 0;
   let width: number;
@@ -187,10 +187,7 @@
         particles.geometry.dispose();
         particles.material.dispose();
       }
-      scene = null;
-      camera = null;
-      renderer = null;
-      particles = null;
+      renderer?.dispose();
     };
   });
 </script>

@@ -68,8 +68,6 @@
     
     <!-- Glitch effect on a fragment -->
     <line x1="52" y1="-30" x2="52" y2="30" stroke="#8a2be2" stroke-width="2.5" filter="url(#neon-glow)" opacity="0.8">
-       <animate attributeName="stroke" values="#8a2be2;#ff5252;#8a2be2" dur="0.1s" begin="2s;8s" repeatCount="1"/>
-       <animateTransform attributeName="transform" type="translate" values="0 0; 2 -1; 0 0" dur="0.1s" begin="2s;8s" repeatCount="1"/>
     </line>
   </g>
 
@@ -86,7 +84,6 @@
 
     <!-- Connections (Data Flow) -->
     <path d="M 200,180 Q 140,130 80,80" stroke="#49c5b6" stroke-width="1.5" fill="none" opacity="0.7" filter="url(#subtle-glow)" stroke-dasharray="5 3">
-       <animate attributeName="stroke-dashoffset" values="0;16" dur="1s" repeatCount="indefinite"/>
     </path>
      <path d="M 200,180 C 280,160 300,140 319,129" stroke="#8a2be2" stroke-width="1" fill="none" opacity="0.7" filter="url(#subtle-glow)"/>
      <path d="M 200,180 Q 150,230 100,280" stroke="#ff5252" stroke-width="1.5" fill="none" opacity="0.7" filter="url(#subtle-glow)"/>
@@ -97,7 +94,6 @@
      
      <!-- Data Packet Animation Example -->
      <circle cx="0" cy="0" r="3" fill="#ECD06F">
-        <animateMotion dur="4s" repeatCount="indefinite" path="M 200,180 Q 140,130 80,80" rotate="auto" />
      </circle>
   </g>
 

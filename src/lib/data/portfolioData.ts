@@ -5,7 +5,7 @@ import type { PortfolioData } from '$lib/types/portfolio'; // Import the type
 export const portfolioData: PortfolioData = { // Apply the type
   about: {
     name: "TYREE PEARSON",
-    title: "NETRUNNER / FULL-STACK VIBE CODER",
+    title: "Full-stack developer & solutions engineer",
     specialty: "Technical Consulting • Solutions Engineering • Full Stack Dev",
     location: "Night City",
     status: "AVAILABLE FOR HIRE",
@@ -15,65 +15,61 @@ export const portfolioData: PortfolioData = { // Apply the type
   projects: [
     {
       "title": "PENHOLE",
-      "description": "A mobile and web platform that connects citizens with their elected representatives. Provides factual information on voting records to encourage informed dialogue between voters and politicians. Built using React Native with Firebase and MongoDB backend.",
+      status: "Completed",
+      "description": "Voters need a way to check how their representatives vote. I founded Penhole and led engineering for a web and mobile platform that pairs voting records with direct outreach.",
       "technologies": ["React Native", "Firebase", "MongoDB", "Python", "Data Analytics"],
       "link": "https://penhole.com/",
-      "github": "https://github.com/tyree88",
       "preview": {
         "type": "image",
-        "src": "/images/portfolio/Penhole.png"
+        "src": "/images/portfolio/Penhole.webp"
       }
     },
     {
       "title": "NOTION CONSULTING",
-      "description": "Notion Consultation site presenting my projects, templates, and ideas.",
-      "technologies": ["Notion", "MCP", "N8N", "Databases", "",],
-      "link": "https://tyreepearson.notion.site/",
-      "github": "",
+      status: "Completed",
+      "description": "To show clients how I organize work in Notion, I built a consulting site that brings my templates, projects and ideas together in one place.",
+      "technologies": ["Notion", "MCP", "n8n", "Databases",],
       "preview": {
         "type": "image",
-        "src": "/images/portfolio/Notion.png"
+        "src": "/images/portfolio/Notion.webp"
       },
     },
     {
       "title": "Thrive360",
-      "description": "Website  ReDesign for the  Thrive360, mental health and wellness app, marketing website. Completely rebuild the app using a mix of low code vibe coding tooling, v0, and in depth customization locally. The Client wanted a completely modernization overhaul, so I applied pin scrolling techniques with animations to present different impact on each scroll",
-      "technologies": ["v0", "Nextjs", "GSAP", "Vercel",],
+      status: "Completed",
+      "description": "Thrive360 needed a modern site for its mental wellness app. I rebuilt the marketing site in Next.js and used pinned GSAP animations to introduce features as visitors scroll.",
+      "technologies": ["v0", "Next.js", "GSAP", "Vercel",],
       "link": "https://v0-thrive360.vercel.app/",
-      "github": "",
       "preview": {
         "type": "image",
-        "src": "/images/portfolio/Thrive360.png"
+        "src": "/images/portfolio/Thrive360.webp"
       },
     },
     {
-      "title": "DATA & AUTOMATION HUB[In Progress]",
-      "description": "A collection of Python-based data science projects featuring predictive analytics, automation tools, and data pipelines. Includes interactive dashboards for data visualization, demonstrations of machine learning models, and automated data processing with performance tracking tools.",
-      "technologies": ["Python", "Pandas", "Scikit-learn", "Streamlit", "Prefect", "Matplotlib", "AWS/Azure/GCP", "Docker"],
-      "link": "https://tyreepearson.streamlit.app/",
-      "github": "https://github.com/tyreepearson/data-science-portfolio",
+      "title": "DATA & AUTOMATION HUB",
+      status: "In progress",
+      "description": "I’m building Python pipelines and interactive dashboards to demonstrate predictive models and track how automated data processing performs.",
+      "technologies": ["Python", "Pandas", "Scikit-learn", "Streamlit", "Prefect", "Matplotlib", "AWS", "Azure", "GCP", "Docker"],
       "preview": {
         "type": "image",
-        "src": "/images/portfolio/Streamlit.png"
+        "src": "/images/portfolio/Streamlit.webp"
       },
     },
     {
-      "title": "POLIGRAPH[In Progress]",
-      "description": "An open political data platform that gives citizens access to voting records and legislative information. Uses modern web technologies to ensure data accuracy and provides direct connections between voters and representatives without third-party filtering.",
-      "technologies": ["React", "Bluesky/ATProtocol", "Neo4j", "Python", "LangChain", "Hugging Face Transformers"],
-      "link": "https://tyreepearson.replit.app/projects/poligraph",
-      "github": "https://github.com/tyreepearson/poligraph",
+      "title": "POLIGRAPH",
+      status: "In progress",
+      "description": "I’m developing an open platform where voters can explore legislation, check voting records and connect directly with representatives.",
+      "technologies": ["React", "AT Protocol", "Neo4j", "Python", "LangChain", "Hugging Face Transformers"],
       "preview": { // Update to use the SVG icon
         "type": "svg",
         "src": "/images/portfolio/poligraph-icon.svg"
       }
     },
     {
-      "title": "RESELLR[In Progress]",
-      "description": "A comprehensive management tool for e-commerce sellers working across multiple platforms. Helps track inventory, manage pricing, and analyze sales data in one place. Features automated tools to synchronize listings across different marketplaces and optimize pricing strategies.",
-      "technologies": ["Loveable", "Bolt.new", "Webflow", "Framer", "21st.dev"],
-      "link": "https://tyreepearson.replit.app/projects/resellr",
-      "github": "https://github.com/tyreepearson/resellr",
+      "title": "RESELLR",
+      status: "In progress",
+      "description": "I’m building a single workspace for sellers to manage pricing, inventory and sales across marketplaces, with tools to synchronize listings.",
+      "technologies": ["Lovable", "Bolt.new", "Webflow", "Framer", "21st.dev"],
       "preview": { // Add preview for RESELLR
         "type": "svg",
         "src": "/images/portfolio/resellr-icon.svg"
@@ -129,7 +125,7 @@ export const portfolioData: PortfolioData = { // Apply the type
       { name: "Next.js", level: 80 },
       { name: "React", level: 60 },
       { name: "CSS/SASS", level: 50 },
-      { name: "Loveable", level: 80 },
+      { name: "Lovable", level: 80 },
       { name: "Bolt.new", level: 75 },
       { name: "Webflow", level: 82 },
       { name: "Framer", level: 85 },
@@ -137,7 +133,7 @@ export const portfolioData: PortfolioData = { // Apply the type
     "LLM TOOLS": [
       { name: "Cursor", level: 78 },
       { name: "Replit", level: 75 },
-      { name: "Winsurf", level: 70 },
+      { name: "Windsurf", level: 70 },
       { name: "ChatGPT", level: 65 },
       { name: "Claude", level: 60 },
       { name: "DeepSeek", level: 50 },
@@ -145,9 +141,9 @@ export const portfolioData: PortfolioData = { // Apply the type
 
     "AGENTIC TECH": [
       { name: "Hugging Face", level: 50 },
-      { name: "Langchain", level: 50 },
+      { name: "LangChain", level: 50 },
       { name: "CrewAI", level: 50 },
-      { name: "N8N Automation", level: 83 },
+      { name: "n8n Automation", level: 83 },
 
     ],
     "AI TOOL AUGMENTATIONS": [
@@ -156,7 +152,7 @@ export const portfolioData: PortfolioData = { // Apply the type
       { name: "Notion AI", level: 90 },
       { name: "Obsidian", level: 90 },
       { name: "Midjourney", level: 55 },
-      { name: "Runaway AI", level: 50 },
+      { name: "Runway AI", level: 50 },
       { name: "Google AI Studio", level: 50 },
       { name: "Hugging Face", level: 50 },
       { name: "NotebookLM", level: 50 },
@@ -167,7 +163,6 @@ export const portfolioData: PortfolioData = { // Apply the type
   
   contact: {
     email: "tyreepearson88@gmail.com",
-    linkedin: "https://www.linkedin.com/in/tyreepearson/",
     github: "https://github.com/tyree88"
   }
 };

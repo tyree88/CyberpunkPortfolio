@@ -1,16 +1,18 @@
 <script lang="ts">
-  import BootSequence from '$lib/components/BootSequence.svelte';
-  import CyberpunkPortfolio2026 from '$lib/components/CyberpunkPortfolio2026.svelte';
-
-  let booting = true;
+  import { onMount } from 'svelte';
+  let initialVisit = true;
+  onMount(() => {
+    initialVisit = false;
+  });
+  import { page } from '$app/stores';
+  import { sectionFor } from '$lib/stores/navigationStore';
+  import ContentPanel from '$lib/components/ContentPanel.svelte';
+  import HeroSection from '$lib/components/HeroSection.svelte';
+  $: section = sectionFor($page.url);
 </script>
 
-<svelte:head>
-  <title>Tyree Pearson // Solutions Architect &amp; Forward Deployed AI Engineer</title>
-</svelte:head>
-
-{#if booting}
-  <BootSequence finish={() => (booting = false)} />
+{#if section === 'Home'}
+  <HeroSection autoBoot={initialVisit} />
+{:else}
+  <ContentPanel {section} />
 {/if}
-
-<CyberpunkPortfolio2026 initialMode="start" {booting} />

@@ -1,0 +1,2 @@
+- [Clean installs](install.md) — use a frozen install before testing rather than trusting the checked-in package cache.
+- [Cyberdeck direction](cyberdeck.md) — keep the original shake loop and game pause-menu navigation central to the portfolio.

@@ -1,4 +1,4 @@
-modules = ["nodejs-20"]
+modules = ["nodejs-20", "python-base-3.13"]
 
 [nix]
 channel = "stable-24_05"
@@ -21,18 +21,17 @@ author = "agent"
 
 [workflows.workflow.metadata]
 agentRequireRestartOnSave = false
-
-[[workflows.workflow.tasks]]
-task = "packager.installForAll"
+outputType = "webview"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "npm run dev -- --host 0.0.0.0 --port 5000"
+args = "npm ci --no-audit --no-fund && npm run build && PORT=5000 PROTOCOL_HEADER=x-forwarded-proto npm start"
 waitForPort = 5000
 
 [deployment]
-run = ["sh", "-c", "npm install && npm run dev -- --host 0.0.0.0 --port 5000"]
 deploymentTarget = "gce"
+build = ["sh", "-c", "npm ci && npm run build"]
+run = ["sh", "-c", "PORT=5000 PROTOCOL_HEADER=x-forwarded-proto npm start"]
 
 [[ports]]
 localPort = 5000
